@@ -3,18 +3,161 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Comparô · Documentos legais</title>
-<link rel="stylesheet" href="style.css">
+<title>Comparô · Compare preços com as suas notas fiscais</title>
+<meta name="description" content="O Comparô lê o QR Code da nota fiscal (NFC-e), guarda os preços e mostra onde cada produto sai mais barato. Beta gratuito para Android.">
+<meta name="theme-color" content="#2E7D5B">
+<style>
+:root{
+  --green:#2E7D5B;--green-dark:#1E6B4A;--mint:#A6F2CC;--mint-soft:#D7F1E3;--amber:#F2A93B;--amber-soft:#FCDDB0;
+  --bg:#F6F9F5;--card:#ECF1EB;--fg:#141D18;--muted:#4D5A52;--line:#DCE4DD;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0F1512;--card:#1A231E;--fg:#E5EEE8;--muted:#A9B7AE;--line:#28332D;--mint-soft:#1F3A2C;--green:#6FD39B;--green-dark:#8EE0B1;
+}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+a{color:var(--green)}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+header.top{display:flex;align-items:center;justify-content:space-between;padding:18px 0}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.3rem;color:var(--fg);text-decoration:none}
+.logo{width:36px;height:36px;border-radius:10px;background:#2E7D5B;display:grid;place-items:center}
+.badge{display:inline-block;background:var(--amber-soft);color:#3D2A00;font-weight:700;font-size:.85rem;padding:4px 12px;border-radius:999px}
+.hero{display:grid;gap:40px;align-items:center;padding:24px 0 56px}
+@media(min-width:860px){.hero{grid-template-columns:1.1fr .9fr;padding:48px 0 80px}}
+h1{font-size:clamp(2rem,6vw,3.1rem);line-height:1.12;margin:.3em 0 .35em;letter-spacing:-.02em}
+.lead{font-size:1.15rem;color:var(--muted);margin:0 0 28px;max-width:34em}
+.cta{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.btn{display:inline-block;background:#2E7D5B;color:#fff;text-decoration:none;font-weight:700;padding:14px 22px;border-radius:999px}
+.btn.ghost{background:transparent;color:var(--green);border:2px solid var(--green)}
+.note{font-size:.9rem;color:var(--muted);margin-top:14px}
+
+/* Celular ilustrativo, com dados de exemplo */
+.phone{justify-self:center;width:300px;max-width:100%;background:#F6F9F5;color:#141D18;border:10px solid #141D18;border-radius:40px;padding:18px 14px 16px;box-shadow:0 30px 60px rgba(20,40,30,.25)}
+.p-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.p-title{font-weight:800;font-size:1.15rem}
+.p-badge{background:#FCDDB0;font-size:.62rem;font-weight:700;padding:3px 8px;border-radius:999px}
+.p-total{background:#A6F2CC;border-radius:16px;padding:12px 14px;margin-bottom:14px}
+.p-total small{display:block;font-size:.72rem;font-weight:600}
+.p-total strong{display:block;font-size:1.6rem;line-height:1.2}
+.p-total span{font-size:.7rem}
+.p-sec{font-weight:800;font-size:.95rem;margin:4px 0 8px}
+.p-card{background:#ECF1EB;border-radius:14px;padding:10px 12px;font-size:.72rem}
+.p-row{display:flex;justify-content:space-between;margin-top:6px}
+.p-bar{height:6px;border-radius:6px;background:#DCE4DD;margin-top:3px}
+.p-bar i{display:block;height:100%;border-radius:6px;background:#1E6B4A}
+.p-cmp .p-row{padding:6px 0;border-top:1px solid #DCE4DD;margin:0}
+.p-cmp .p-row:first-of-type{border-top:0}
+.best{color:#1E6B4A;font-weight:800}
+.p-fab{margin:14px 0 0 auto;width:max-content;background:#A6F2CC;border-radius:14px;padding:8px 12px;font-weight:700;font-size:.75rem}
+
+section{padding:56px 0;border-top:1px solid var(--line)}
+h2{font-size:clamp(1.5rem,4vw,2.1rem);line-height:1.2;margin:0 0 12px;letter-spacing:-.01em}
+.sub{color:var(--muted);margin:0 0 32px;max-width:40em}
+.grid{display:grid;gap:16px}
+@media(min-width:640px){.grid{grid-template-columns:repeat(2,1fr)}}
+@media(min-width:960px){.grid.three{grid-template-columns:repeat(3,1fr)}}
+.card{background:var(--card);border-radius:20px;padding:22px}
+.card h3{margin:12px 0 6px;font-size:1.1rem}
+.card p{margin:0;color:var(--muted)}
+.icon{width:44px;height:44px;border-radius:50%;background:var(--mint-soft);display:grid;place-items:center;color:var(--green)}
+.steps{counter-reset:s;list-style:none;padding:0;margin:0;display:grid;gap:16px}
+@media(min-width:860px){.steps{grid-template-columns:repeat(4,1fr)}}
+.steps li{background:var(--card);border-radius:20px;padding:22px;counter-increment:s}
+.steps li::before{content:counter(s);display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--amber);color:#3D2A00;font-weight:800;margin-bottom:10px}
+.steps strong{display:block;margin-bottom:4px}
+.steps span{color:var(--muted)}
+.beta{background:var(--mint-soft);border-radius:24px;padding:28px}
+.beta p{margin:.4em 0 0}
+footer{border-top:1px solid var(--line);padding:32px 0 48px;color:var(--muted);font-size:.95rem}
+footer nav{display:flex;flex-wrap:wrap;gap:8px 20px;margin-bottom:12px}
+</style>
 </head>
 <body>
+<div class="wrap">
+<header class="top">
+  <a class="brand" href="./">
+    <span class="logo" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="#fff"><path d="M19.8 9.5c-.4-2.9-3.6-5-7.3-5-1 0-2 .2-2.8.5L8 3.5 6.5 6.4C5.2 7.3 4.3 8.6 4 10H2v4h2.2c.5 1.4 1.5 2.5 2.8 3.3V21h4v-2h2v2h4v-3.8c1.3-.9 2.3-2.3 2.6-3.7H22V9.5h-2.2zM15 11a1 1 0 1 1 0-2 1 1 0 0 1 0 2z"/></svg></span>
+    Comparô
+  </a>
+  <span class="badge">Beta gratuito</span>
+</header>
+
 <main>
-<h1>Comparô</h1>
-<p class="meta">Documentos legais do aplicativo.</p>
-<ul>
-<li><a href="termos">Termos de uso</a></li>
-<li><a href="privacidade">Política de privacidade</a></li>
-<li><a href="excluir-conta">Excluir conta e dados</a></li>
-</ul>
+<div class="hero">
+  <div>
+    <span class="badge">Para Android</span>
+    <h1>Descubra onde suas compras saem mais baratas.</h1>
+    <p class="lead">O Comparô lê o QR Code da nota fiscal, guarda os preços de tudo o que você comprou e compara os mercados para você. Sem digitar nada.</p>
+    <div class="cta">
+      <a class="btn" href="#como-funciona">Como funciona</a>
+      <a class="btn ghost" href="#vantagens">Vantagens</a>
+    </div>
+    <p class="note">Em breve no Google Play.</p>
+  </div>
+
+  <div class="phone" role="img" aria-label="Tela do Comparô com dados de exemplo: gastos do mês, gastos por categoria e o preço de um produto em três mercados">
+    <div class="p-head"><span class="p-title">Comparô</span><span class="p-badge">Beta gratuito</span></div>
+    <div class="p-total"><small>Gastos em março</small><strong>R$ 612,40</strong><span>5 compras · R$ 48,90 a menos que em fevereiro</span></div>
+    <div class="p-sec">Gastos por categoria</div>
+    <div class="p-card">
+      <div class="p-row"><span>Mercearia</span><b>R$ 210,30</b></div><div class="p-bar"><i style="width:100%"></i></div>
+      <div class="p-row"><span>Hortifrúti</span><b>R$ 132,15</b></div><div class="p-bar"><i style="width:63%"></i></div>
+      <div class="p-row"><span>Laticínios e frios</span><b>R$ 98,60</b></div><div class="p-bar"><i style="width:47%"></i></div>
+    </div>
+    <div class="p-sec" style="margin-top:14px">Café torrado 500 g</div>
+    <div class="p-card p-cmp">
+      <div class="p-row"><span>Mercado Bom Preço</span><span class="best">R$ 17,98</span></div>
+      <div class="p-row"><span>Supermercado Central</span><span>R$ 19,49</span></div>
+      <div class="p-row"><span>Atacado da Vila</span><span>R$ 21,90</span></div>
+    </div>
+    <div class="p-fab">⌗ Escanear nota</div>
+  </div>
+</div>
+
+<section id="vantagens">
+  <h2>Por que usar o Comparô</h2>
+  <p class="sub">Você já tem os preços na mão: estão nas suas notas fiscais. O Comparô organiza tudo isso para você economizar.</p>
+  <div class="grid three">
+    <div class="card"><div class="icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M3 3h8v8H3V3zm2 2v4h4V5H5zm8-2h8v8h-8V3zm2 2v4h4V5h-4zM3 13h8v8H3v-8zm2 2v4h4v-4H5zm10-2h2v2h-2v-2zm-2 2h2v2h-2v-2zm4 0h2v2h-2v-2zm-2 2h2v2h-2v-2zm2 2h4v2h-4v-2zm2-6h2v4h-2v-4z"/></svg></div><h3>Sem digitar nada</h3><p>Aponte a câmera para o QR Code da nota fiscal (NFC-e). Os produtos, as quantidades e os preços entram sozinhos.</p></div>
+    <div class="card"><div class="icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M4 19h4V9H4v10zm6 0h4V5h-4v14zm6 0h4v-7h-4v7z"/></svg></div><h3>Compare mercados</h3><p>Veja quanto cada produto custou em cada estabelecimento em que você comprou e descubra onde ele sai mais barato.</p></div>
+    <div class="card"><div class="icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M4 6h2v2H4V6zm4 0h12v2H8V6zm-4 5h2v2H4v-2zm4 0h12v2H8v-2zm-4 5h2v2H4v-2zm4 0h12v2H8v-2z"/></svg></div><h3>Listas de compras</h3><p>Monte suas listas com os produtos que você já comprou e use o Modo Compras para marcar os itens no mercado.</p></div>
+    <div class="card"><div class="icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M11 2v20c-5.1-.5-9-4.8-9-10s3.9-9.5 9-10zm2 0v9h9c-.5-4.7-4.3-8.5-9-9zm0 11v9c4.7-.5 8.5-4.3 9-9h-9z"/></svg></div><h3>Gastos por categoria</h3><p>Acompanhe quanto você gastou no mês, por categoria, e compare com o mês anterior.</p></div>
+    <div class="card"><div class="icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 1 3 5v6c0 5.5 3.8 10.7 9 12 5.2-1.3 9-6.5 9-12V5l-9-4zm0 6a3 3 0 0 1 3 3v1h1v6H8v-6h1v-1a3 3 0 0 1 3-3zm0 2a1 1 0 0 0-1 1v1h2v-1a1 1 0 0 0-1-1z"/></svg></div><h3>Seus dados ficam com você</h3><p>Notas, preços e listas ficam salvos no seu celular. Não vendemos nem compartilhamos seus dados.</p></div>
+    <div class="card"><div class="icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg></div><h3>Simples e sem anúncios</h3><p>Um app direto ao ponto, feito para quem quer economizar no mercado sem planilha.</p></div>
+  </div>
+</section>
+
+<section id="como-funciona">
+  <h2>Como funciona</h2>
+  <p class="sub">Em poucos segundos depois de cada compra, o Comparô já sabe quanto você pagou em cada item.</p>
+  <ol class="steps">
+    <li><strong>Faça suas compras</strong><span>Peça a nota fiscal com o QR Code, como você já faz no caixa.</span></li>
+    <li><strong>Escaneie a nota</strong><span>Toque em “Escanear nota” e aponte a câmera para o QR Code.</span></li>
+    <li><strong>Pronto, está salvo</strong><span>O app consulta a página oficial da Secretaria da Fazenda e guarda o mercado, os produtos e os preços.</span></li>
+    <li><strong>Compare e economize</strong><span>Veja onde cada produto saiu mais barato, monte listas e acompanhe seus gastos.</span></li>
+  </ol>
+  <p class="note">Nesta primeira versão, o Comparô lê notas fiscais emitidas no estado de São Paulo. Outros estados virão nas próximas versões.</p>
+</section>
+
+<section>
+  <div class="beta">
+    <span class="badge">Beta gratuito</span>
+    <h2 style="margin-top:12px">Grátis durante o beta</h2>
+    <p>O Comparô está em versão beta e pode ser usado de graça. Você pode experimentar sem conta por 3 dias e depois criar uma conta gratuita com email ou Google para continuar. No futuro, algumas funções poderão fazer parte de uma assinatura, e avisaremos antes de qualquer cobrança.</p>
+  </div>
+</section>
 </main>
+
+<footer>
+  <nav>
+    <a href="termos">Termos de uso</a>
+    <a href="privacidade">Política de privacidade</a>
+    <a href="excluir-conta">Excluir conta e dados</a>
+    <a href="mailto:apolodevsystems@gmail.com">Contato</a>
+  </nav>
+  <div>Comparô · Os valores e mercados mostrados nesta página são exemplos.</div>
+</footer>
+</div>
 </body>
 </html>
